@@ -1,3 +1,5 @@
 pub mod wal;
 pub mod memtable;
-// remaining modules added in Steps 5-8
+pub mod segment;
+pub mod segment_writer;
+// remaining modules added in Steps 7-8
