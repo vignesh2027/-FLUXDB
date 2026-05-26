@@ -1,0 +1,88 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/fluxdb-core",
+    "crates/fluxdb-server",
+    "crates/fluxdb-cli",
+    "crates/fluxdb-python",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["Vigneshwar L <applemacbook6sep2004@gmail.com>"]
+license = "MIT"
+repository = "https://github.com/vignesh2027/-FLUXDB"
+homepage = "https://github.com/vignesh2027/-FLUXDB"
+description = "The time-series database developers actually love"
+keywords = ["database", "time-series", "tsdb", "storage", "rust"]
+categories = ["database-implementations", "data-structures"]
+rust-version = "1.75"
+
+[workspace.dependencies]
+# Async runtime
+tokio = { version = "1", features = ["full"] }
+
+# HTTP server
+axum = { version = "0.7", features = ["json"] }
+tower = "0.4"
+tower-http = { version = "0.5", features = ["cors", "trace"] }
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+bincode = "1"
+
+# Query parsing
+nom = "7"
+
+# CLI
+clap = { version = "4", features = ["derive", "color"] }
+comfy-table = "7"
+
+# Python bindings
+pyo3 = { version = "0.23", features = ["extension-module", "abi3-py38"] }
+
+# Benchmarks
+criterion = { version = "0.5", features = ["html_reports"] }
+
+# Logging and tracing
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+
+# Config
+toml = "0.8"
+config = "0.14"
+
+# Error handling
+thiserror = "1"
+anyhow = "1"
+
+# Time
+chrono = { version = "0.4", features = ["serde"] }
+
+# Utils
+bytes = "1"
+crc32fast = "1"
+crossbeam = "0.8"
+parking_lot = "0.12"
+tempfile = "3"
+
+# HTTP client (for CLI)
+reqwest = { version = "0.12", features = ["json", "blocking"] }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+
+[profile.bench]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+
+[profile.dev]
+opt-level = 0
+debug = true

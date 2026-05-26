@@ -1,0 +1,22 @@
+[package]
+name = "fluxdb-python"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Python bindings for FluxDB via PyO3"
+
+[lib]
+name = "fluxdb"
+crate-type = ["cdylib"]
+
+[dependencies]
+fluxdb-core = { path = "../fluxdb-core" }
+pyo3 = { version = "0.23", features = ["extension-module", "abi3-py38"] }
+tokio = { workspace = true }
+anyhow = { workspace = true }
+chrono = { workspace = true }
+
+[build-dependencies]
+# maturin handles the build — no extra build.rs needed
