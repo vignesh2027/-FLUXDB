@@ -1,1 +1,6 @@
-// placeholder — full implementation in Steps 10-13
+pub mod ast;
+pub mod lexer;
+pub mod parser;
+pub mod aggregates;
+pub mod planner;
+pub mod executor;

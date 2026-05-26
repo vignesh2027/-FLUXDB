@@ -37,7 +37,7 @@ bincode = "1"
 nom = "7"
 
 # CLI
-clap = { version = "4", features = ["derive", "color"] }
+clap = { version = "4", features = ["derive", "color", "env"] }
 comfy-table = "7"
 
 # Python bindings

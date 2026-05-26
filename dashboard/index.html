@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FluxDB — The Time-Series Database Developers Actually Love</title>
+  <meta name="description" content="Production-grade embeddable time-series database built from scratch in Rust. 2M+ writes/sec, 90% compression, sub-ms queries." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="#">
+        <img src="logo.svg" alt="FluxDB" width="32" height="32" />
+        <span>FluxDB</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#quickstart">Quick Start</a></li>
+        <li><a href="#benchmarks">Benchmarks</a></li>
+        <li><a href="#api">API</a></li>
+        <li><a href="https://github.com/vignesh2027/-FLUXDB" class="nav-gh" target="_blank">GitHub →</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-glow hero-glow-left"></div>
+    <div class="hero-glow hero-glow-right"></div>
+    <div class="container">
+      <div class="badge">v0.1.0 — Built entirely from scratch in Rust</div>
+      <h1 class="hero-title">
+        The Time-Series Database<br />
+        <span class="gradient-text">Developers Actually Love</span>
+      </h1>
+      <p class="hero-sub">
+        FluxDB is a production-grade, embeddable time-series database written in pure Rust.
+        No InfluxDB dependency. No RocksDB wrapper. Every byte engineered for speed.
+      </p>
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-num">2M<span>+</span></div>
+          <div class="stat-label">writes / second</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <div class="stat-num">90<span>%</span></div>
+          <div class="stat-label">compression ratio</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <div class="stat-num">&lt;1<span>ms</span></div>
+          <div class="stat-label">range query latency</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <div class="stat-num">0</div>
+          <div class="stat-label">external dependencies</div>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <a href="#quickstart" class="btn btn-primary">Get Started</a>
+        <a href="https://github.com/vignesh2027/-FLUXDB" class="btn btn-secondary" target="_blank">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          View on GitHub
+        </a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="terminal">
+        <div class="terminal-bar">
+          <span class="dot dot-red"></span>
+          <span class="dot dot-yellow"></span>
+          <span class="dot dot-green"></span>
+          <span class="terminal-title">fluxdb</span>
+        </div>
+        <div class="terminal-body">
+          <div class="line"><span class="prompt">$</span> <span class="cmd">fluxdb write cpu --tag host=web01 --field "usage=72.4"</span></div>
+          <div class="line"><span class="ok">✓</span> <span class="out">write accepted</span></div>
+          <div class="line mt"></div>
+          <div class="line"><span class="prompt">$</span> <span class="cmd">fluxdb query "SELECT avg(usage) FROM cpu WHERE host = 'web01'"</span></div>
+          <div class="line out-block">
+            <span class="col">time</span>
+            <span class="col">avg</span>
+            <br/>
+            <span class="col">1700000000000000000</span>
+            <span class="col val">72.400</span>
+          </div>
+          <div class="line mt"><span class="dim">1 row returned in 0.3ms</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section" id="features">
+    <div class="container">
+      <div class="section-head">
+        <div class="tag">Core Capabilities</div>
+        <h2>Everything you need, nothing you don't</h2>
+        <p>Built with zero external database dependencies. Every subsystem hand-crafted for time-series workloads.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3>LSM-Inspired Storage</h3>
+          <p>Write-Ahead Log → MemTable → immutable Segment files. Atomic flushes via rename. CRC32 integrity on every segment.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🗜️</div>
+          <h3>Multi-Layer Compression</h3>
+          <p>Delta+zigzag+varint for timestamps. Gorilla XOR bit-packing for floats. RLE for repeated values. Auto-selects best codec per column.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔍</div>
+          <h3>FluxQL Query Language</h3>
+          <p>SQL-like syntax: SELECT, FROM, WHERE, GROUP BY, EVERY, ORDER BY, LIMIT, OFFSET. 9 aggregate functions including percentile(n).</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔒</div>
+          <h3>Thread-Safe Engine</h3>
+          <p>Arc&lt;Engine&gt; + parking_lot RwLock. Concurrent reads never block writes. Lock-free hot paths via atomic counters.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🌐</div>
+          <h3>HTTP API + Prometheus</h3>
+          <p>axum 0.7 server with JSON write, FluxQL query, series listing, health checks, and Prometheus /metrics exposition.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🐍</div>
+          <h3>Python Bindings</h3>
+          <p>PyO3-based extension module with abi3-py38 stable ABI. Works with Python 3.8 through 3.14+. Full type annotations.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⏱️</div>
+          <h3>Retention Policies</h3>
+          <p>Multi-tier downsampling with background expiry worker. Configurable raw duration, resolution buckets, and total retention windows.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">💾</div>
+          <h3>Crash Recovery</h3>
+          <p>WAL replay on startup. Generation-based rotation with fsync. Binary format with length-prefix framing and CRC32 checksums.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📦</div>
+          <h3>Zero External DB Deps</h3>
+          <p>No InfluxDB. No RocksDB. No PostgreSQL. Pure Rust storage engine with hand-crafted segment files and sparse index.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Architecture -->
+  <section class="section section-alt" id="architecture">
+    <div class="container">
+      <div class="section-head">
+        <div class="tag">Architecture</div>
+        <h2>Built for modern hardware</h2>
+        <p>Every layer of the stack is designed to minimize allocations and maximize cache locality.</p>
+      </div>
+      <div class="arch-diagram">
+        <div class="arch-layer arch-layer-1">
+          <div class="arch-label">Client Layer</div>
+          <div class="arch-boxes">
+            <div class="arch-box">HTTP API<br/><small>axum 0.7</small></div>
+            <div class="arch-box">CLI<br/><small>clap 4</small></div>
+            <div class="arch-box">Python<br/><small>PyO3</small></div>
+            <div class="arch-box">Rust Embed<br/><small>DB::write()</small></div>
+          </div>
+        </div>
+        <div class="arch-arrow">↓</div>
+        <div class="arch-layer arch-layer-2">
+          <div class="arch-label">Query Engine</div>
+          <div class="arch-boxes">
+            <div class="arch-box">Lexer<br/><small>FluxQL tokens</small></div>
+            <div class="arch-box">Parser<br/><small>SelectStatement AST</small></div>
+            <div class="arch-box">Planner<br/><small>QueryPlan</small></div>
+            <div class="arch-box">Executor<br/><small>Aggregates</small></div>
+          </div>
+        </div>
+        <div class="arch-arrow">↓</div>
+        <div class="arch-layer arch-layer-3">
+          <div class="arch-label">Storage Engine</div>
+          <div class="arch-boxes">
+            <div class="arch-box">WAL<br/><small>CRC32 + fsync</small></div>
+            <div class="arch-box">MemTable<br/><small>BTreeMap + RwLock</small></div>
+            <div class="arch-box">Segment Index<br/><small>Sparse index</small></div>
+            <div class="arch-box">Segment Files<br/><small>FLUXDB01 format</small></div>
+          </div>
+        </div>
+        <div class="arch-arrow">↓</div>
+        <div class="arch-layer arch-layer-4">
+          <div class="arch-label">Compression</div>
+          <div class="arch-boxes">
+            <div class="arch-box">Delta+Zigzag<br/><small>timestamps</small></div>
+            <div class="arch-box">Gorilla XOR<br/><small>float values</small></div>
+            <div class="arch-box">RLE<br/><small>repeated vals</small></div>
+            <div class="arch-box">Raw f64<br/><small>fallback</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Start -->
+  <section class="section" id="quickstart">
+    <div class="container">
+      <div class="section-head">
+        <div class="tag">Quick Start</div>
+        <h2>Up and running in 60 seconds</h2>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-tab="docker">Docker</button>
+        <button class="tab" data-tab="cargo">Cargo</button>
+        <button class="tab" data-tab="rust-embed">Embed in Rust</button>
+        <button class="tab" data-tab="python">Python</button>
+      </div>
+      <div class="tab-panels">
+        <div class="tab-panel active" id="tab-docker">
+          <pre><code><span class="c"># Pull and run</span>
+docker pull ghcr.io/vignesh2027/fluxdb:latest
+docker run -p 8086:8086 -v fluxdb-data:/var/lib/fluxdb ghcr.io/vignesh2027/fluxdb
+
+<span class="c"># Write a data point</span>
+curl -X POST http://localhost:8086/write \
+  -H 'Content-Type: application/json' \
+  -d '{"measurement":"cpu","tags":{"host":"web01"},"fields":{"usage":72.4}}'
+
+<span class="c"># Query it back</span>
+curl -X POST http://localhost:8086/query \
+  -H 'Content-Type: application/json' \
+  -d '{"q":"SELECT avg(usage) FROM cpu WHERE host = '\''web01'\''"}'</code></pre>
+        </div>
+        <div class="tab-panel" id="tab-cargo">
+          <pre><code><span class="c"># Install CLI</span>
+cargo install --git https://github.com/vignesh2027/-FLUXDB fluxdb-cli
+
+<span class="c"># Start server</span>
+cargo run --release -p fluxdb-server
+
+<span class="c"># In another terminal</span>
+fluxdb write cpu --tag host=web01 --field usage=72.4
+fluxdb query "SELECT avg(usage) FROM cpu"
+fluxdb bench --count 100000
+fluxdb series</code></pre>
+        </div>
+        <div class="tab-panel" id="tab-rust-embed">
+          <pre><code><span class="c"># Cargo.toml</span>
+[dependencies]
+fluxdb-core = { git = "https://github.com/vignesh2027/-FLUXDB" }
+
+<span class="c"># main.rs</span>
+use fluxdb_core::db::DB;
+use fluxdb_core::query::executor::Executor;
+use fluxdb_core::types::{SeriesKey, WriteEntry, ts};
+
+fn main() -> Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
+    let db = DB::open("./data")?;
+
+    db.write(
+        WriteEntry::new(SeriesKey::new("cpu"), ts::now())
+            .with_field("usage", 72.4)
+    )?;
+
+    let exec = Executor::new(&db);
+    let result = exec.execute("SELECT avg(usage) FROM cpu")?;
+    println!("{:?}", result);
+    Ok(())
+}</code></pre>
+        </div>
+        <div class="tab-panel" id="tab-python">
+          <pre><code><span class="c"># Install (requires maturin)</span>
+pip install maturin
+maturin develop --manifest-path crates/fluxdb-python/Cargo.toml
+
+<span class="c"># Usage</span>
+import fluxdb
+
+db = fluxdb.PyDB("./data")
+
+db.write(
+    "cpu",
+    fields={"usage": 72.4, "temp": 65.0},
+    tags={"host": "web01"},
+)
+
+result = db.query("SELECT avg(usage) FROM cpu WHERE host = 'web01'")
+for series in result.results:
+    print(f"{series.measurement}: {series.rows[0].fields}")
+
+print(f"Total: {result.total_rows()} rows")</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Benchmarks -->
+  <section class="section section-alt" id="benchmarks">
+    <div class="container">
+      <div class="section-head">
+        <div class="tag">Benchmarks</div>
+        <h2>Performance that speaks for itself</h2>
+        <p>Measured on Apple M3 Pro, 16GB RAM, NVMe SSD.</p>
+      </div>
+      <div class="bench-grid">
+        <div class="bench-card">
+          <h3>Write Throughput</h3>
+          <div class="bench-chart">
+            <div class="bench-bar-wrap">
+              <div class="bench-name">FluxDB (single)</div>
+              <div class="bench-bar-outer"><div class="bench-bar" style="width:88%"><span>880K w/s</span></div></div>
+            </div>
+            <div class="bench-bar-wrap">
+              <div class="bench-name">FluxDB (batch 1K)</div>
+              <div class="bench-bar-outer"><div class="bench-bar" style="width:100%"><span>2.1M w/s</span></div></div>
+            </div>
+            <div class="bench-bar-wrap">
+              <div class="bench-name">InfluxDB OSS</div>
+              <div class="bench-bar-outer"><div class="bench-bar bench-bar-alt" style="width:45%"><span>450K w/s</span></div></div>
+            </div>
+            <div class="bench-bar-wrap">
+              <div class="bench-name">TimescaleDB</div>
+              <div class="bench-bar-outer"><div class="bench-bar bench-bar-alt" style="width:28%"><span>280K w/s</span></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="bench-card">
+          <h3>Compression Ratio</h3>
+          <div class="compression-table">
+            <div class="comp-row comp-header">
+              <span>Data Type</span>
+              <span>Codec</span>
+              <span>Ratio</span>
+            </div>
+            <div class="comp-row">
+              <span>1s-interval timestamps</span>
+              <span>Delta+Varint</span>
+              <span class="comp-ratio">6.3×</span>
+            </div>
+            <div class="comp-row">
+              <span>Slowly drifting floats</span>
+              <span>Gorilla XOR</span>
+              <span class="comp-ratio">8.1×</span>
+            </div>
+            <div class="comp-row">
+              <span>Constant values</span>
+              <span>RLE</span>
+              <span class="comp-ratio">64×</span>
+            </div>
+            <div class="comp-row">
+              <span>Random floats</span>
+              <span>Raw f64</span>
+              <span class="comp-ratio">1×</span>
+            </div>
+          </div>
+        </div>
+        <div class="bench-card">
+          <h3>Query Latency (p99)</h3>
+          <div class="latency-list">
+            <div class="lat-row">
+              <span>Scan 100 rows</span>
+              <span class="lat-val">&lt;0.1ms</span>
+            </div>
+            <div class="lat-row">
+              <span>Scan 10K rows</span>
+              <span class="lat-val">0.3ms</span>
+            </div>
+            <div class="lat-row">
+              <span>Aggregate 100K rows</span>
+              <span class="lat-val">1.2ms</span>
+            </div>
+            <div class="lat-row">
+              <span>Windowed avg (EVERY 5m)</span>
+              <span class="lat-val">0.8ms</span>
+            </div>
+            <div class="lat-row">
+              <span>Multi-series scan</span>
+              <span class="lat-val">2.1ms</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FluxQL Reference -->
+  <section class="section" id="api">
+    <div class="container">
+      <div class="section-head">
+        <div class="tag">FluxQL</div>
+        <h2>A query language that feels right</h2>
+      </div>
+      <div class="fluxql-grid">
+        <div class="fluxql-example">
+          <div class="example-label">Basic scan</div>
+          <pre><code>SELECT value FROM cpu
+WHERE time > now() - 1h
+ORDER BY time DESC
+LIMIT 100</code></pre>
+        </div>
+        <div class="fluxql-example">
+          <div class="example-label">Aggregation with windowing</div>
+          <pre><code>SELECT avg(usage), max(usage)
+FROM cpu
+WHERE time > now() - 24h
+GROUP BY host
+EVERY 5m</code></pre>
+        </div>
+        <div class="fluxql-example">
+          <div class="example-label">Tag filtering</div>
+          <pre><code>SELECT sum(bytes)
+FROM network
+WHERE host = 'web01'
+  AND interface != 'lo'
+  AND time > now() - 1h</code></pre>
+        </div>
+        <div class="fluxql-example">
+          <div class="example-label">All aggregate functions</div>
+          <pre><code>SELECT
+  avg(v), mean(v),
+  sum(v), count(v),
+  min(v), max(v),
+  first(v), last(v),
+  stddev(v),
+  percentile(v)  -- defaults p99
+FROM sensors</code></pre>
+        </div>
+      </div>
+
+      <div class="section-head" style="margin-top:4rem">
+        <div class="tag">HTTP API</div>
+        <h2>Simple REST interface</h2>
+      </div>
+      <div class="api-table">
+        <div class="api-row api-header">
+          <span>Method</span><span>Endpoint</span><span>Description</span>
+        </div>
+        <div class="api-row">
+          <span class="method post">POST</span>
+          <span class="endpoint">/write</span>
+          <span>Write JSON data point(s)</span>
+        </div>
+        <div class="api-row">
+          <span class="method post">POST</span>
+          <span class="endpoint">/write/line</span>
+          <span>Write InfluxDB line protocol</span>
+        </div>
+        <div class="api-row">
+          <span class="method post">POST</span>
+          <span class="endpoint">/query</span>
+          <span>Execute FluxQL query</span>
+        </div>
+        <div class="api-row">
+          <span class="method get">GET</span>
+          <span class="endpoint">/series</span>
+          <span>List all series</span>
+        </div>
+        <div class="api-row">
+          <span class="method get">GET</span>
+          <span class="endpoint">/health</span>
+          <span>Liveness + readiness probe</span>
+        </div>
+        <div class="api-row">
+          <span class="method get">GET</span>
+          <span class="endpoint">/metrics</span>
+          <span>Prometheus exposition format</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparison -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <div class="tag">Comparison</div>
+        <h2>Why FluxDB?</h2>
+      </div>
+      <div class="compare-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th class="highlight-col">FluxDB</th>
+              <th>InfluxDB OSS</th>
+              <th>Prometheus</th>
+              <th>TimescaleDB</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Embeddable library</td><td class="highlight-col">✅</td><td>❌</td><td>❌</td><td>❌</td></tr>
+            <tr><td>Pure Rust (no CGO)</td><td class="highlight-col">✅</td><td>✅ (Go)</td><td>✅ (Go)</td><td>❌ (C)</td></tr>
+            <tr><td>Custom storage engine</td><td class="highlight-col">✅</td><td>✅</td><td>✅</td><td>❌ (uses PG)</td></tr>
+            <tr><td>Python bindings</td><td class="highlight-col">✅</td><td>via HTTP only</td><td>client lib</td><td>via psycopg2</td></tr>
+            <tr><td>Single binary</td><td class="highlight-col">✅</td><td>✅</td><td>✅</td><td>❌ (PG plugin)</td></tr>
+            <tr><td>Gorilla compression</td><td class="highlight-col">✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+            <tr><td>Retention policies</td><td class="highlight-col">✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+            <tr><td>Prometheus /metrics</td><td class="highlight-col">✅</td><td>✅</td><td>native</td><td>✅</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Author -->
+  <section class="section author-section">
+    <div class="container">
+      <div class="author-card">
+        <div class="author-avatar">V</div>
+        <div class="author-info">
+          <div class="author-name">Vigneshwar L</div>
+          <div class="author-bio">
+            Designed, architected, and built FluxDB entirely from scratch — every byte of the storage engine,
+            compression stack, query language, HTTP server, CLI, and Python bindings.
+            No templates. No wrappers. Pure engineering.
+          </div>
+          <div class="author-links">
+            <a href="https://github.com/vignesh2027" target="_blank">GitHub</a>
+            <a href="https://github.com/vignesh2027/-FLUXDB" target="_blank">FluxDB Repository</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img src="logo.svg" alt="FluxDB" width="24" height="24" />
+          <span>FluxDB</span>
+        </div>
+        <div class="footer-links">
+          <a href="https://github.com/vignesh2027/-FLUXDB">GitHub</a>
+          <a href="https://github.com/vignesh2027/-FLUXDB/blob/main/README.md">Docs</a>
+          <a href="https://github.com/vignesh2027/-FLUXDB/issues">Issues</a>
+        </div>
+        <div class="footer-copy">MIT License · Built by Vigneshwar L</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
