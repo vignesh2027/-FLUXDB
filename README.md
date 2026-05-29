@@ -2,7 +2,7 @@
 
 <img src="dashboard/logo.svg" alt="FluxDB Logo" width="120" height="120" />
 
-# ⚡ FluxDB
+# FluxDB
 
 ### The time-series database developers actually love.
 
