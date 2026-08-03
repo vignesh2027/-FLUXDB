@@ -1,6 +1,3 @@
-<div align="center">
-
-<img src="dashboard/logo.svg" alt="FluxDB Logo" width="120" height="120" />
 
 # FluxDB
 
