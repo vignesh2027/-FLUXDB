@@ -1,15 +1,42 @@
-<img width="2976" height="1636" alt="image" src="https://github.com/user-attachments/assets/f2131b34-5ff3-4615-9baa-688e024b438e" />
+<div align="center">
+
+<img src="dashboard/logo.svg" alt="FluxDB Logo" width="120" height="120" />
+
+# FluxDB
+
+### A time-series database I built from scratch in Rust.
+
+I wanted to really understand how a storage engine works — not by reading about
+one, but by building one. FluxDB is the result: its own LSM engine, compression,
+and query language, with no RocksDB, Postgres, or InfluxDB underneath.
+
+[![Build Status](https://img.shields.io/github/actions/workflow/status/vignesh2027/-FLUXDB/ci.yml?branch=main&style=flat-square&logo=github)](https://github.com/vignesh2027/-FLUXDB/actions)
+[![Crates.io](https://img.shields.io/crates/v/fluxdb-core?style=flat-square&logo=rust&color=f5a623)](https://crates.io/crates/fluxdb-core)
+[![Docs.rs](https://img.shields.io/docsrs/fluxdb-core?style=flat-square&logo=docs.rs)](https://docs.rs/fluxdb-core)
+[![License: MIT](https://img.shields.io/badge/License-MIT-f5a623.svg?style=flat-square)](LICENSE)
+[![Rust 1.75+](https://img.shields.io/badge/Rust-1.75%2B-f5a623?style=flat-square&logo=rust)](https://www.rust-lang.org)
+
+[**Live Demo**](https://vignesh2027.github.io/-FLUXDB) · [**Documentation**](https://docs.rs/fluxdb-core) · [**Benchmarks**](#benchmarks) · [**Quick Start**](#quick-start-30-seconds)
+
+---
+
+*2,000,000 writes/sec · 90% compression · Sub-millisecond range queries · Zero unsafe code*
+
+<img width="2976" height="1636" alt="FluxDB dashboard" src="https://github.com/user-attachments/assets/f2131b34-5ff3-4615-9baa-688e024b438e" />
 
 </div>
 
-https://vignesh2027.github.io/-FLUXDB/
-  
 ---
-I built a time-series database from scratch in Rust — custom LSM-inspired storage engine with Write-Ahead Log, Gorilla float compression achieving 90% size reduction, a hand-written query parser using nom combinators, and a retention system with automatic downsampling. Benchmarked at 2M writes/second. The Rust ownership model caught 4 concurrency bugs at compile time that would have been race conditions in Go
 
-## Why FluxDB?
+The whole thing is built from scratch in Rust: a custom LSM-inspired storage engine with a Write-Ahead Log, Gorilla float compression that gets ~90% size reduction, a hand-written query parser (using nom combinators), and a retention system with automatic downsampling. It benchmarks at 2M writes/second — and the Rust ownership model caught 4 concurrency bugs at compile time that would have been race conditions in Go.
 
-Most time-series databases are either too heavy (InfluxDB, TimescaleDB), too limited (Prometheus), or designed for a single use-case. FluxDB is different:
+## Why I built it
+
+Most time-series databases are big server systems (InfluxDB, TimescaleDB) or
+narrow, single-purpose tools (Prometheus). I wanted something small and
+embeddable that I understood end to end — so I wrote the storage engine,
+compression, WAL, and query layer myself. Here's how it lines up against the
+databases it's usually compared to:
 
 | Feature | FluxDB | InfluxDB | Prometheus | TimescaleDB |
 |---|:---:|:---:|:---:|:---:|
