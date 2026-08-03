@@ -4,21 +4,7 @@
 
 # FluxDB
 
-### The time-series database developers actually love.
 
-**Built from scratch in Rust · No dependencies on RocksDB, PostgreSQL, or InfluxDB**
-
-[![Build Status](https://img.shields.io/github/actions/workflow/status/vignesh2027/-FLUXDB/ci.yml?branch=main&style=flat-square&logo=github)](https://github.com/vignesh2027/-FLUXDB/actions)
-[![Crates.io](https://img.shields.io/crates/v/fluxdb-core?style=flat-square&logo=rust&color=f5a623)](https://crates.io/crates/fluxdb-core)
-[![Docs.rs](https://img.shields.io/docsrs/fluxdb-core?style=flat-square&logo=docs.rs)](https://docs.rs/fluxdb-core)
-[![License: MIT](https://img.shields.io/badge/License-MIT-f5a623.svg?style=flat-square)](LICENSE)
-[![Rust 1.75+](https://img.shields.io/badge/Rust-1.75%2B-f5a623?style=flat-square&logo=rust)](https://www.rust-lang.org)
-
-[**Live Demo**](https://vignesh2027.github.io/-FLUXDB) · [**Documentation**](https://docs.rs/fluxdb-core) · [**Benchmarks**](#benchmarks) · [**Quick Start**](#quick-start-30-seconds)
-
----
-
-*2,000,000 writes/sec · 90% compression · Sub-millisecond range queries · Zero unsafe code*
 
 </div>
 
