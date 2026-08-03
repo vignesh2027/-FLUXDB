@@ -36,15 +36,15 @@ databases it's usually compared to:
 
 | Feature | FluxDB | InfluxDB | Prometheus | TimescaleDB |
 |---|:---:|:---:|:---:|:---:|
-| **Custom LSM storage engine** | ✅ | ❌ | ❌ | ❌ |
-| **Gorilla float compression** | ✅ | ✅ | ✅ | ❌ |
-| **Embeddable (no server needed)** | ✅ | ❌ | ❌ | ❌ |
-| **Python bindings (PyO3)** | ✅ | ✅ | ❌ | ✅ |
+| **Custom LSM storage engine** | ✅ | - | - | - |
+| **Gorilla float compression** | ✅ | ✅ | ✅ | - |
+| **Embeddable (no server needed)** | ✅ | - | - | - |
+| **Python bindings (PyO3)** | ✅ | ✅ | - | ✅ |
 | **Sub-ms range queries** | ✅ | ⚠️ | ⚠️ | ✅ |
-| **WAL crash recovery** | ✅ | ✅ | ❌ | ✅ |
-| **Built-in downsampling** | ✅ | ✅ | ❌ | ✅ |
+| **WAL crash recovery** | ✅ | ✅ | - | ✅ |
+| **Built-in downsampling** | ✅ | ✅ | - | ✅ |
 | **Prometheus metrics export** | ✅ | ✅ | ✅ | ✅ |
-| **Zero external dependencies** | ✅ | ❌ | ❌ | ❌ |
+| **Zero external dependencies** | ✅ | - | - | - |
 
 ---
 
