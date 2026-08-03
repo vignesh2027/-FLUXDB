@@ -1,14 +1,11 @@
-<div align="center">
-
-<img src="dashboard/logo.svg" alt="FluxDB Logo" width="120" height="120" />
-
-# FluxDB
-
-
+<img width="2976" height="1636" alt="image" src="https://github.com/user-attachments/assets/f2131b34-5ff3-4615-9baa-688e024b438e" />
 
 </div>
 
+https://vignesh2027.github.io/-FLUXDB/
+  
 ---
+I built a time-series database from scratch in Rust — custom LSM-inspired storage engine with Write-Ahead Log, Gorilla float compression achieving 90% size reduction, a hand-written query parser using nom combinators, and a retention system with automatic downsampling. Benchmarked at 2M writes/second. The Rust ownership model caught 4 concurrency bugs at compile time that would have been race conditions in Go
 
 ## Why FluxDB?
 
@@ -702,6 +699,5 @@ MIT — see [LICENSE](LICENSE)
 
 Designed, architected, and built entirely by [Vigneshwar L](https://github.com/vignesh2027)
 
-*"I built a time-series database from scratch in Rust — custom LSM-inspired storage engine with Write-Ahead Log, Gorilla float compression achieving 90% size reduction, a hand-written query parser using nom combinators, and a retention system with automatic downsampling. Benchmarked at 2M writes/second. The Rust ownership model caught 4 concurrency bugs at compile time that would have been race conditions in Go."*
 
 </div>
