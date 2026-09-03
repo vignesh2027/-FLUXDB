@@ -10,8 +10,9 @@
 //!   0x02 — Gorilla XOR          (float values)
 //!   0x03 — RLE                  (repeated floats — chosen when ratio > 0)
 //!   0x04 — Raw f64 LE           (fallback, no compression)
+//!   0x05 — FastALP              (adaptive lossless floating-point)
 
-use crate::compression::{delta, gorilla, rle};
+use crate::compression::{delta, fastalp, gorilla, rle};
 use crate::error::{FluxError, FluxResult};
 
 // ── discriminants ─────────────────────────────────────────────────────────────
@@ -20,6 +21,7 @@ const DISC_DELTA:   u8 = 0x01;
 const DISC_GORILLA: u8 = 0x02;
 const DISC_RLE:     u8 = 0x03;
 const DISC_RAW:     u8 = 0x04;
+const DISC_FASTALP: u8 = 0x05;
 
 // ── timestamp column ──────────────────────────────────────────────────────────
 
@@ -42,7 +44,7 @@ pub fn decompress_timestamps(buf: &[u8]) -> FluxResult<Vec<i64>> {
 // ── value column ──────────────────────────────────────────────────────────────
 
 /// Compress a float value column, automatically choosing the best codec:
-/// RLE for constant/boolean runs, Gorilla for floats, raw f64 as fallback.
+/// RLE for constant/boolean runs, FastALP or Gorilla for floats, raw f64 as fallback.
 /// Output: `[discriminant][encoded bytes...]`
 pub fn compress_values(values: &[f64]) -> FluxResult<Vec<u8>> {
     if values.is_empty() {
@@ -58,19 +60,40 @@ pub fn compress_values(values: &[f64]) -> FluxResult<Vec<u8>> {
         return Ok(out);
     }
 
-    // Try Gorilla XOR.
-    let gorilla_payload = gorilla::encode(values)?;
     let raw_size = values.len() * 8;
+    let fastalp_payload = fastalp::encode(values).ok();
+    let gorilla_payload = gorilla::encode(values).ok();
 
-    if gorilla_payload.len() < raw_size {
-        let mut out = Vec::with_capacity(1 + gorilla_payload.len());
-        out.push(DISC_GORILLA);
-        out.extend(gorilla_payload);
-        return Ok(out);
+    match (fastalp_payload, gorilla_payload) {
+        (Some(alp), Some(gor)) => {
+            if alp.len() <= gor.len() && alp.len() < raw_size {
+                let mut out = Vec::with_capacity(1 + alp.len());
+                out.push(DISC_FASTALP);
+                out.extend(alp);
+                Ok(out)
+            } else if gor.len() < raw_size {
+                let mut out = Vec::with_capacity(1 + gor.len());
+                out.push(DISC_GORILLA);
+                out.extend(gor);
+                Ok(out)
+            } else {
+                compress_raw(values)
+            }
+        }
+        (Some(alp), None) if alp.len() < raw_size => {
+            let mut out = Vec::with_capacity(1 + alp.len());
+            out.push(DISC_FASTALP);
+            out.extend(alp);
+            Ok(out)
+        }
+        (None, Some(gor)) if gor.len() < raw_size => {
+            let mut out = Vec::with_capacity(1 + gor.len());
+            out.push(DISC_GORILLA);
+            out.extend(gor);
+            Ok(out)
+        }
+        _ => compress_raw(values),
     }
-
-    // Fallback: raw f64 LE.
-    compress_raw(values)
 }
 
 /// Decompress a value column encoded by `compress_values`.
@@ -81,6 +104,7 @@ pub fn decompress_values(buf: &[u8]) -> FluxResult<Vec<f64>> {
     match buf[0] {
         DISC_RLE     => rle::decode(&buf[1..]),
         DISC_GORILLA => gorilla::decode(&buf[1..]),
+        DISC_FASTALP => fastalp::decode(&buf[1..]),
         DISC_RAW     => decompress_raw(&buf[1..]),
         d => Err(FluxError::Compression(format!("unknown value codec discriminant: {d:#04x}"))),
     }
@@ -94,6 +118,7 @@ pub fn codec_name(buf: &[u8]) -> &'static str {
         Some(&DISC_DELTA)   => "delta+zigzag",
         Some(&DISC_GORILLA) => "gorilla",
         Some(&DISC_RLE)     => "rle",
+        Some(&DISC_FASTALP) => "fastalp",
         Some(&DISC_RAW)     => "raw-f64",
         _                   => "unknown",
     }
@@ -186,12 +211,21 @@ mod tests {
     }
 
     #[test]
-    fn values_gorilla_chosen_for_slowly_drifting() {
-        // Integer-cast floats have identical exponents — XOR is mostly zeros
-        // in the high bits → Gorilla wins over raw.
+    fn values_fastalp_chosen_for_sequential_floats() {
         let v: Vec<f64> = (1..=500).map(|i| i as f64).collect();
         let enc = compress_values(&v).unwrap();
-        assert_eq!(enc[0], DISC_GORILLA, "expected Gorilla for integer-cast float stream");
+        assert_eq!(enc[0], DISC_FASTALP, "expected FastALP for integer-cast float stream");
+        let dec = decompress_values(&enc).unwrap();
+        for (a, b) in v.iter().zip(dec.iter()) {
+            assert_eq!(a.to_bits(), b.to_bits());
+        }
+    }
+
+    #[test]
+    fn values_fastalp_chosen_for_decimal_telemetry() {
+        let v: Vec<f64> = (0..500).map(|i| 20.0 + (i % 50) as f64 * 0.1).collect();
+        let enc = compress_values(&v).unwrap();
+        assert_eq!(enc[0], DISC_FASTALP, "expected FastALP for decimal sensor stream");
         let dec = decompress_values(&enc).unwrap();
         for (a, b) in v.iter().zip(dec.iter()) {
             assert_eq!(a.to_bits(), b.to_bits());
@@ -228,6 +262,7 @@ mod tests {
         assert_eq!(codec_name(&[DISC_DELTA]),   "delta+zigzag");
         assert_eq!(codec_name(&[DISC_GORILLA]), "gorilla");
         assert_eq!(codec_name(&[DISC_RLE]),     "rle");
+        assert_eq!(codec_name(&[DISC_FASTALP]), "fastalp");
         assert_eq!(codec_name(&[DISC_RAW]),     "raw-f64");
         assert_eq!(codec_name(&[0xFF]),          "unknown");
     }

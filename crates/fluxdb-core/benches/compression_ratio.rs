@@ -8,7 +8,7 @@ fn bench_compress_timestamps(c: &mut Criterion) {
 
     c.bench_function("compress_10k_timestamps", |b| {
         b.iter(|| {
-            let compressed = compress_values(&timestamps);
+            let compressed = compress_values(&timestamps).unwrap();
             criterion::black_box(compressed.len());
         });
     });
@@ -19,7 +19,18 @@ fn bench_compress_floats(c: &mut Criterion) {
 
     c.bench_function("compress_10k_floats", |b| {
         b.iter(|| {
-            let compressed = compress_values(&values);
+            let compressed = compress_values(&values).unwrap();
+            criterion::black_box(compressed.len());
+        });
+    });
+}
+
+fn bench_compress_fastalp_telemetry(c: &mut Criterion) {
+    let values: Vec<f64> = (0..10_000).map(|i| 20.0 + (i % 100) as f64 * 0.01).collect();
+
+    c.bench_function("compress_10k_fastalp_telemetry", |b| {
+        b.iter(|| {
+            let compressed = compress_values(&values).unwrap();
             criterion::black_box(compressed.len());
         });
     });
@@ -27,7 +38,7 @@ fn bench_compress_floats(c: &mut Criterion) {
 
 fn bench_round_trip(c: &mut Criterion) {
     let values: Vec<f64> = (0..10_000).map(|i| i as f64 * 1.5).collect();
-    let compressed = compress_values(&values);
+    let compressed = compress_values(&values).unwrap();
 
     c.bench_function("decompress_10k", |b| {
         b.iter(|| {
@@ -37,5 +48,11 @@ fn bench_round_trip(c: &mut Criterion) {
     });
 }
 
-criterion_group!(benches, bench_compress_timestamps, bench_compress_floats, bench_round_trip);
+criterion_group!(
+    benches,
+    bench_compress_timestamps,
+    bench_compress_floats,
+    bench_compress_fastalp_telemetry,
+    bench_round_trip
+);
 criterion_main!(benches);

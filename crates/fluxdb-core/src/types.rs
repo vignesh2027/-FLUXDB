@@ -280,7 +280,7 @@ mod tests {
 
     #[test]
     fn value_to_f64() {
-        assert_eq!(Value::Float(3.14).to_f64(), Some(3.14));
+        assert_eq!(Value::Float(core::f64::consts::PI).to_f64(), Some(core::f64::consts::PI));
         assert_eq!(Value::Integer(42).to_f64(), Some(42.0));
         assert_eq!(Value::Boolean(true).to_f64(), Some(1.0));
         assert_eq!(Value::Text("x".into()).to_f64(), None);
