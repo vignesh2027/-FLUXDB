@@ -248,7 +248,7 @@ mod tests {
     #[test]
     fn constant_values() {
         // All identical → only case-A bits, tiny output.
-        round_trip(&vec![3.14; 1000]);
+        round_trip(&vec![core::f64::consts::PI; 1000]);
     }
 
     #[test]

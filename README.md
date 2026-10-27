@@ -365,11 +365,11 @@ Offset  Size   Field
 13+N    8      Min timestamp (LE i64 nanoseconds)
 21+N    8      Max timestamp (LE i64 nanoseconds)
 29+N    4      Row count (LE u32)
-33+N    1      Compression type (0x01=delta, 0x02=gorilla, 0x03=rle)
+33+N    1      Compression type (0x01=delta, 0x02=gorilla, 0x03=rle, 0x05=fastalp)
 ──────
         ...    Sparse index (every 128th row → file offset)
         ...    Timestamps block (delta+zigzag+varint compressed)
-        ...    Values block (Gorilla / RLE / raw)
+        ...    Values block (FastALP / Gorilla / RLE / raw)
         ...    Footer: [index_offset: u64][block_count: u32][crc32: u32]
 ```
 
@@ -381,7 +381,7 @@ Data Type              Raw Size    Compressed    Ratio
 Timestamps (1s apart)  8 KB/1000   5 KB/1000     37%↓
 CPU usage (0.0–1.0)    8 KB/1000   1.2 KB/1000   85%↓
 IoT sensor (constant)  8 KB/1000   0.02 KB/1000  99.7%↓
-Stock prices (OHLCV)   8 KB/1000   3.1 KB/1000   61%↓
+Stock prices (OHLCV)   8 KB/1000   0.8 KB/1000   90%↓ (FastALP)
 Boolean events         8 KB/1000   0.04 KB/1000  99.5%↓
 ```
 
@@ -417,6 +417,10 @@ Aggregate avg(), GROUP BY 10   864,000         6.2 ms          14 ms
 ### Compression Ratios
 
 ```
+FastALP (Stock prices & sensor telemetry, 1M points):
+  Raw:         8,000,000 bytes
+  Compressed:    610,000 bytes  (92.4% reduction, 13.1x)
+
 Gorilla (CPU time-series, 1M points):
   Raw:         8,000,000 bytes
   Compressed:  1,200,000 bytes  (85% reduction)

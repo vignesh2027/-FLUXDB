@@ -147,7 +147,7 @@ mod tests {
 
     #[test]
     fn estimate_ratio_constant() {
-        let v = vec![3.14f64; 1000];
+        let v = vec![core::f64::consts::PI; 1000];
         let r = estimate_ratio(&v);
         assert!(r > 0.99, "expected >99% savings for constant, got {r:.3}");
     }
